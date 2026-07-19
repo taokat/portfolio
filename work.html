@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work — Tao Katahira</title>
+<meta name="description" content="3Dアニメーター 片平タオの作品一覧。">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=8">
+</head>
+<body>
+
+<header class="site-header on-light">
+  <div class="wrap">
+    <a href="index.html" class="brand">Tao Katahira</a>
+    <nav class="nav">
+      <a href="index.html#work">Work</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <a href="index.html#work" class="back-link">&larr; カテゴリー一覧へ戻る</a>
+      <span class="eyebrow" id="catEyebrow">Work</span>
+      <h1 class="section__title" id="catTitle"></h1>
+      <p class="section__lead" id="catDesc"></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="video-grid" id="videoGrid"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="contact">
+  <div class="wrap">
+    <p class="eyebrow">Contact</p>
+    <h2 class="contact__name" id="contactName"></h2>
+    <p class="contact__role" id="contactRole"></p>
+    <div class="contact__list" id="contactList"></div>
+    <p class="copyright">&copy; <span id="year"></span> Tao Katahira. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ?v= はキャッシュ対策。js を更新したら数字を1つ増やす -->
+<script src="js/data.js?v=7"></script>
+<script src="js/main.js?v=7"></script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const catId  = params.get('cat');
+  const cat    = CATEGORIES.find((c) => c.id === catId) || CATEGORIES[0];
+
+  document.title = `${cat.title} — ${SITE.name}`;
+  document.getElementById('catTitle').textContent = cat.title;
+  document.getElementById('catDesc').textContent  = cat.desc;
+  document.documentElement.style.setProperty('--accent', cat.accent);
+
+  const grid = document.getElementById('videoGrid');
+  if (cat.videos.length) {
+    cat.videos.forEach((v) => grid.appendChild(buildVideoCard(v, cat.accent)));
+  } else {
+    const note = document.createElement('p');
+    note.className = 'placeholder-note';
+    note.textContent = 'このカテゴリーの動画は準備中です。';
+    grid.appendChild(note);
+  }
+
+  /* ---- 連絡先 ---- */
+  document.getElementById('contactName').textContent = SITE.name;
+  document.getElementById('contactRole').textContent = SITE.role;
+
+  const list = document.getElementById('contactList');
+  [
+    { href: `mailto:${SITE.contact.email}`, text: SITE.contact.email },
+    { href: `tel:${SITE.contact.phone.replace(/[^\d+]/g, '')}`, text: SITE.contact.phone },
+  ].forEach(({ href, text }) => {
+    const a = document.createElement('a');
+    a.href = href;
+    a.textContent = text;
+    list.appendChild(a);
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  markMissingImages(document);
+  initReveal();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tao Katahira — 3D Animator</title>
+<meta name="description" content="3Dアニメーター 片平タオのポートフォリオサイト。キャラクターアニメーション、クリーチャー、ゲームモーション、シネマティクス。">
+
+<meta property="og:title" content="Tao Katahira — 3D Animator">
+<meta property="og:description" content="3Dアニメーター 片平タオのポートフォリオ">
+<meta property="og:type" content="website">
+<!-- SNS共有時のサムネイル。用意できたら画像を置いてコメントを外す
+<meta property="og:image" content="images/ogp.jpg"> -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=8">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="index.html" class="brand">Tao Katahira</a>
+    <nav class="nav">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== ヒーロー：デモリール全画面ループ ===== -->
+  <section class="hero">
+    <video class="hero__video" id="reel"
+           autoplay muted loop playsinline preload="auto"></video>
+    <div class="hero__inner">
+      <h1 class="hero__name" id="heroName"></h1>
+      <p><span class="hero__role" id="heroRole"></span></p>
+      <p class="hero__tagline" id="heroTagline"></p>
+    </div>
+    <span class="hero__scroll" aria-hidden="true"></span>
+  </section>
+
+  <!-- ===== カテゴリー：3列 x 2段 ===== -->
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="section__head reveal">
+        <span class="eyebrow">Work</span>
+        <h2 class="section__title">カテゴリー別の作品</h2>
+        <p class="section__lead">気になるカテゴリーを選ぶと、その分野の動画一覧ページに移動します。</p>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===== プロフィール：写真 + 文章の2カラム ===== -->
+  <section class="section section--alt" id="about">
+    <div class="wrap">
+      <div class="section__head reveal">
+        <span class="eyebrow">About</span>
+        <h2 class="section__title">プロフィール</h2>
+      </div>
+      <div class="profile">
+        <figure class="profile__figure reveal" style="margin:0">
+          <img class="profile__photo" id="profilePhoto" alt="Tao Katahira">
+        </figure>
+        <div class="profile__body reveal" id="profileBody"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== 連絡先：1カラム ===== -->
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <p class="eyebrow">Contact</p>
+    <h2 class="contact__name" id="contactName"></h2>
+    <p class="contact__role" id="contactRole"></p>
+    <div class="contact__list" id="contactList"></div>
+    <ul class="socials" id="socials"></ul>
+    <p class="copyright">&copy; <span id="year"></span> Tao Katahira. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ?v= はキャッシュ対策。js を更新したら数字を1つ増やす -->
+<script src="js/data.js?v=7"></script>
+<script src="js/main.js?v=7"></script>
+<script>
+(function () {
+  /* ---- ヒーロー ---- */
+  const reel = document.getElementById('reel');
+  reel.src = SITE.reel.src;
+  // 読み込みが終わるまでは黒地のまま。再生可能になったらフェードインする
+  reel.addEventListener('canplay', () => reel.classList.add('is-ready'));
+  // 動画ファイルが未配置なら黒地のまま表示する
+  reel.addEventListener('error', () => reel.setAttribute('data-failed', ''), true);
+
+  document.getElementById('heroName').textContent    = SITE.name;
+  document.getElementById('heroRole').textContent    = SITE.role;
+  document.getElementById('heroTagline').textContent = SITE.tagline;
+
+  /* ---- カテゴリーグリッド ---- */
+  const grid = document.getElementById('catGrid');
+  CATEGORIES.forEach((cat) => {
+    const card = document.createElement('a');
+    card.className = 'cat-card reveal';
+    card.href = `work.html?cat=${encodeURIComponent(cat.id)}`;
+    card.style.setProperty('--card-accent', cat.accent);
+
+    const img = document.createElement('img');
+    img.className = 'cat-card__thumb';
+    img.src = cat.thumb;
+    img.alt = '';
+    img.loading = 'lazy';
+
+    // 動画が未登録のうちはバッジを出さない
+    const badge = cat.videos.length
+      ? `<span class="cat-card__count">${cat.videos.length} VIDEOS</span>`
+      : '';
+
+    const body = document.createElement('div');
+    body.className = 'cat-card__body';
+    body.innerHTML = `
+      ${badge}
+      <h3 class="cat-card__title"></h3>
+      <p class="cat-card__desc"></p>`;
+    body.querySelector('.cat-card__title').textContent = cat.title;
+    body.querySelector('.cat-card__desc').textContent  = cat.desc;
+
+    card.append(img, body);
+    grid.appendChild(card);
+  });
+
+  /* ---- プロフィール ---- */
+  document.getElementById('profilePhoto').src = SITE.profile.photo;
+
+  const pBody = document.getElementById('profileBody');
+  SITE.profile.body.forEach((text) => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    pBody.appendChild(p);
+  });
+  if (SITE.profile.skills.length) {
+    const ul = document.createElement('ul');
+    ul.className = 'skills';
+    SITE.profile.skills.forEach((s) => {
+      const li = document.createElement('li');
+      li.textContent = s;
+      ul.appendChild(li);
+    });
+    pBody.appendChild(ul);
+  }
+
+  /* ---- 連絡先 ---- */
+  document.getElementById('contactName').textContent = SITE.name;
+  document.getElementById('contactRole').textContent = SITE.role;
+
+  const list = document.getElementById('contactList');
+  [
+    { href: `mailto:${SITE.contact.email}`, text: SITE.contact.email },
+    { href: `tel:${SITE.contact.phone.replace(/[^\d+]/g, '')}`, text: SITE.contact.phone },
+  ].forEach(({ href, text }) => {
+    const a = document.createElement('a');
+    a.href = href;
+    a.textContent = text;
+    list.appendChild(a);
+  });
+
+  const socials = document.getElementById('socials');
+  // 登録が無ければ余白ごと消す
+  if (!SITE.contact.socials.length) socials.remove();
+  SITE.contact.socials.forEach((s) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = s.url;
+    a.textContent = s.label;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    li.appendChild(a);
+    socials.appendChild(li);
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  markMissingImages(document);
+  initReveal();
+})();
+</script>
+
+</body>
+</html>
